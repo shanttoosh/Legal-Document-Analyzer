@@ -98,4 +98,21 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Custom styles for Legal Lens */
+  .gradient-heading {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-legal-600 to-legal-800;
+  }
+
+  .document-card {
+    @apply transition-all duration-200 hover:shadow-lg border border-gray-100 hover:border-legal-200;
+  }
+
+  .upload-area {
+    @apply transition-all duration-200 border-2 border-dashed rounded-lg p-6 cursor-pointer;
+  }
+
+  .upload-area:hover {
+    @apply border-legal-400 bg-legal-50;
+  }
 }
