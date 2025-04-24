@@ -1,8 +1,15 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 
 const Navbar = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
   return (
     <nav className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,24 +22,110 @@ const Navbar = () => {
               <span className="ml-2 text-xl font-bold text-gray-900">Legal Lens</span>
             </Link>
           </div>
-          <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-8">
+          <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
             <Link to="/" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
               Home
-            </Link>
-            <Link to="/verify" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
-              Verify Document
             </Link>
             <Link to="/about" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
               About Us
             </Link>
+            <Link to="/how-it-works" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
+              How it Works
+            </Link>
+            <Link to="/verify" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
+              Verify Docs
+            </Link>
+            <Link to="/pricing" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
+              Pricing & Plans
+            </Link>
+            <Link to="/contact" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
+              Contact Us
+            </Link>
           </div>
-          <div className="hidden sm:ml-6 sm:flex sm:items-center">
-            <button className="bg-legal-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500">
-              Get Started
+          <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-2">
+            <Link to="/login" className="text-legal-600 hover:text-legal-700 px-3 py-2 text-sm font-medium">
+              Login
+            </Link>
+            <Link to="/signup" className="bg-legal-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500">
+              Sign Up
+            </Link>
+          </div>
+          <div className="flex items-center sm:hidden">
+            <button
+              onClick={toggleMobileMenu}
+              className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-legal-500"
+              aria-expanded="false"
+            >
+              <span className="sr-only">Open main menu</span>
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
       </div>
+
+      {/* Mobile menu */}
+      {mobileMenuOpen && (
+        <div className="sm:hidden">
+          <div className="pt-2 pb-3 space-y-1">
+            <Link
+              to="/"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              Home
+            </Link>
+            <Link
+              to="/about"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              About Us
+            </Link>
+            <Link
+              to="/how-it-works"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              How it Works
+            </Link>
+            <Link
+              to="/verify"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              Verify Docs
+            </Link>
+            <Link
+              to="/pricing"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              Pricing & Plans
+            </Link>
+            <Link
+              to="/contact"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              Contact Us
+            </Link>
+            <Link
+              to="/login"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-legal-600 hover:bg-gray-50 hover:border-legal-300 hover:text-legal-700"
+              onClick={toggleMobileMenu}
+            >
+              Login
+            </Link>
+            <Link
+              to="/signup"
+              className="block pl-3 pr-4 py-2 border-l-4 border-legal-600 bg-legal-50 text-base font-medium text-legal-700"
+              onClick={toggleMobileMenu}
+            >
+              Sign Up
+            </Link>
+          </div>
+        </div>
+      )}
     </nav>
   );
 };
