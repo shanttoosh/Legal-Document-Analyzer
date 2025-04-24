@@ -1,8 +1,9 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { useAuth } from "../../contexts/AuthContext";
-import { Facebook, Google } from "lucide-react";
+import { Mail, LucideIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const LoginForm: React.FC = () => {
@@ -171,7 +172,10 @@ const LoginForm: React.FC = () => {
                 onClick={handleFacebookSignIn}
                 className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
-                <Facebook className="h-5 w-5" />
+                <span className="sr-only">Sign in with Facebook</span>
+                <svg className="h-5 w-5" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                  <path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd" />
+                </svg>
               </button>
 
               <button
@@ -179,7 +183,13 @@ const LoginForm: React.FC = () => {
                 onClick={handleGoogleSignIn}
                 className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
-                <Google className="h-5 w-5" />
+                <span className="sr-only">Sign in with Google</span>
+                <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M12.0003 4.75C13.7703 4.75 15.3553 5.36 16.6053 6.54L20.0303 3.12C17.9503 1.19 15.2353 0 12.0003 0C7.31028 0 3.25528 2.69 1.28528 6.60L5.27028 9.71C6.23528 6.86 8.87028 4.75 12.0003 4.75Z" fill="#EA4335"/>
+                  <path d="M23.49 12.27C23.49 11.48 23.42 10.73 23.3 10H12V14.51H18.47C18.18 15.99 17.33 17.24 16.07 18.09L19.93 21.19C22.19 19.12 23.49 15.92 23.49 12.27Z" fill="#4285F4"/>
+                  <path d="M5.27 14.29C5.02 13.57 4.89 12.8 4.89 12C4.89 11.2 5.03 10.43 5.27 9.71L1.28 6.6C0.47 8.24 0 10.06 0 12C0 13.94 0.47 15.76 1.28 17.4L5.27 14.29Z" fill="#FBBC05"/>
+                  <path d="M12.0004 24C15.2404 24 17.9704 22.92 19.9304 21.19L16.0704 18.09C15.0004 18.8 13.6204 19.25 12.0004 19.25C8.87043 19.25 6.23543 17.14 5.27043 14.29L1.28043 17.4C3.25043 21.31 7.31043 24 12.0004 24Z" fill="#34A853"/>
+                </svg>
               </button>
             </div>
           </div>
