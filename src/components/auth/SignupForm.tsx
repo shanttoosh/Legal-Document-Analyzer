@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
+import { useAuth } from "../../contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 
 const SignupForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -9,13 +11,15 @@ const SignupForm: React.FC = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    userType: 'individual', // 'individual' or 'government'
+    userType: 'individual',
     agreeToTerms: false
   });
   
   const [passwordError, setPasswordError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { signUp } = useAuth();
+  const { toast } = useToast();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -54,23 +58,21 @@ const SignupForm: React.FC = () => {
     }
 
     if (!formData.agreeToTerms) {
-      alert("Please agree to the terms and conditions");
+      toast({
+        title: "Error",
+        description: "Please agree to the terms and conditions",
+        variant: "destructive"
+      });
       return;
     }
     
     setIsLoading(true);
     
     try {
-      // Here you would typically register with a backend
-      console.log('Signup attempt with:', formData);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // For demo purposes, just navigate to dashboard
-      navigate('/dashboard');
+      await signUp(formData.email, formData.password);
+      // Don't navigate - wait for email verification
     } catch (error) {
-      console.error('Signup failed:', error);
+      // Error is handled in AuthContext
     } finally {
       setIsLoading(false);
     }
