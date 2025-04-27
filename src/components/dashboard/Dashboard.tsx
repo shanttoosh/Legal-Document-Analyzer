@@ -1,6 +1,7 @@
+
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { FileText, User, Settings, LogOut, Calendar, List } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { FileText, User, Settings, LogOut, Calendar, List, Home } from "lucide-react";
 import VerificationHistory from "./VerificationHistory";
 import UserProfile from "./UserProfile";
 import BulkVerification from "../verify/BulkVerification";
@@ -29,6 +30,13 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
           <div className="py-4">
+            <Link
+              to="/"
+              className="w-full flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:text-legal-600 hover:bg-gray-50"
+            >
+              <Home className="mr-3 h-5 w-5" />
+              Home
+            </Link>
             <button 
               onClick={() => setActiveTab("history")} 
               className={`w-full flex items-center px-4 py-2 text-sm font-medium ${
