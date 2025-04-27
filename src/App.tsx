@@ -32,8 +32,28 @@ const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
+  // Redirect unauthenticated users to login
   if (!user) {
     return <Navigate to="/login" />;
+  }
+
+  return <>{children}</>;
+};
+
+const PublicRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-legal-600"></div>
+      </div>
+    );
+  }
+
+  // Redirect authenticated users to home
+  if (user) {
+    return <Navigate to="/" />;
   }
 
   return <>{children}</>;
@@ -54,8 +74,22 @@ const App = () => (
             <Route path="/how-it-works" element={<HowItWorksPage />} />
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+            <Route 
+              path="/login" 
+              element={
+                <PublicRoute>
+                  <LoginPage />
+                </PublicRoute>
+              } 
+            />
+            <Route 
+              path="/signup" 
+              element={
+                <PublicRoute>
+                  <SignupPage />
+                </PublicRoute>
+              } 
+            />
             <Route 
               path="/dashboard" 
               element={
