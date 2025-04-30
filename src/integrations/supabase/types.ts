@@ -39,6 +39,39 @@ export type Database = {
         }
         Relationships: []
       }
+      verifications: {
+        Row: {
+          created_at: string
+          details: Json | null
+          document_id: string
+          document_type: string
+          id: string
+          is_valid: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          document_id: string
+          document_type: string
+          id?: string
+          is_valid: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          document_id?: string
+          document_type?: string
+          id?: string
+          is_valid?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

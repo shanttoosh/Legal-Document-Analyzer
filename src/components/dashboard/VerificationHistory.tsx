@@ -15,14 +15,29 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Loader2 } from "lucide-react";
 
+// Define the verification type to match our database structure
+type Verification = {
+  id: string;
+  document_type: string;
+  document_id: string;
+  is_valid: boolean;
+  details: {
+    confidence: number;
+    issues: string[];
+    verifiedAt: string;
+  };
+  created_at: string;
+};
+
 const VerificationHistory = () => {
-  const [verifications, setVerifications] = useState<any[]>([]);
+  const [verifications, setVerifications] = useState<Verification[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     const fetchVerifications = async () => {
       try {
+        // Fix: Use correct table name with explicit type
         const { data, error } = await supabase
           .from('verifications')
           .select('*')
@@ -77,7 +92,9 @@ const VerificationHistory = () => {
               {verifications.map((verification) => (
                 <TableRow key={verification.id}>
                   <TableCell className="font-medium">
-                    {verification.document_type}
+                    {verification.document_type.split('_')
+                      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                      .join(' ')}
                   </TableCell>
                   <TableCell>{verification.document_id}</TableCell>
                   <TableCell>
@@ -98,7 +115,11 @@ const VerificationHistory = () => {
                       onClick={() => {
                         toast({
                           title: `Verification Details: ${verification.document_id}`,
-                          description: `Confidence: ${verification.details?.confidence || 0}%`,
+                          description: `Confidence: ${verification.details?.confidence || 0}%${
+                            !verification.is_valid && verification.details?.issues?.length > 0 
+                              ? `\nIssues: ${verification.details.issues.join(', ')}` 
+                              : ''
+                          }`,
                         });
                       }}
                     >
