@@ -25,7 +25,7 @@ type Verification = {
     confidence: number;
     issues: string[];
     verifiedAt: string;
-  };
+  } | null;
   created_at: string;
 };
 
@@ -44,7 +44,14 @@ const VerificationHistory = () => {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setVerifications(data || []);
+        
+        // Transform the data to ensure it matches the Verification type
+        const transformedData = data?.map(item => ({
+          ...item,
+          details: item.details as Verification['details']
+        })) || [];
+        
+        setVerifications(transformedData);
       } catch (error: any) {
         toast({
           title: "Error fetching verification history",
