@@ -1,6 +1,7 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Turnstile } from '@marsidev/react-turnstile';
 import { Input } from "../../components/ui/input";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -17,6 +18,7 @@ const SignupForm: React.FC = () => {
   
   const [passwordError, setPasswordError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const navigate = useNavigate();
   const { signUp } = useAuth();
   const { toast } = useToast();
@@ -65,15 +67,26 @@ const SignupForm: React.FC = () => {
       });
       return;
     }
+
+    if (!captchaToken) {
+      toast({
+        title: "Error",
+        description: "Please complete the captcha verification",
+        variant: "destructive"
+      });
+      return;
+    }
     
     setIsLoading(true);
     
     try {
-      await signUp(formData.email, formData.password);
+      await signUp(formData.email, formData.password, captchaToken);
       // Redirect to home page after successful signup
       navigate('/');
     } catch (error) {
       // Error is handled in AuthContext
+      // Reset captcha on error
+      setCaptchaToken(null);
     } finally {
       setIsLoading(false);
     }
@@ -223,12 +236,22 @@ const SignupForm: React.FC = () => {
               </label>
             </div>
 
+            <div className="flex justify-center">
+              <Turnstile
+                siteKey="0x4AAAAAAA4cF-CBt_zOyaKR"
+                onSuccess={(token) => setCaptchaToken(token)}
+                onError={() => setCaptchaToken(null)}
+                onExpire={() => setCaptchaToken(null)}
+                theme="light"
+              />
+            </div>
+
             <div>
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || !captchaToken}
                 className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-legal-600 hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500 ${
-                  isLoading ? 'opacity-70 cursor-not-allowed' : ''
+                  (isLoading || !captchaToken) ? 'opacity-70 cursor-not-allowed' : ''
                 }`}
               >
                 {isLoading ? (
