@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -18,6 +19,7 @@ const SignupForm: React.FC = () => {
   const [passwordError, setPasswordError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
   const navigate = useNavigate();
   const { signUp } = useAuth();
   const { toast } = useToast();
@@ -86,9 +88,28 @@ const SignupForm: React.FC = () => {
       // Error is handled in AuthContext
       // Reset captcha on error
       setCaptchaToken(null);
+      setCaptchaError("Please try the captcha again");
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleCaptchaSuccess = (token: string) => {
+    setCaptchaToken(token);
+    setCaptchaError(null);
+    console.log('Captcha success:', token);
+  };
+
+  const handleCaptchaError = () => {
+    setCaptchaToken(null);
+    setCaptchaError("Captcha failed to load. Please refresh the page and try again.");
+    console.error('Captcha error occurred');
+  };
+
+  const handleCaptchaExpire = () => {
+    setCaptchaToken(null);
+    setCaptchaError("Captcha expired. Please complete it again.");
+    console.log('Captcha expired');
   };
 
   return (
@@ -235,13 +256,25 @@ const SignupForm: React.FC = () => {
               </label>
             </div>
 
-            <div className="flex justify-center">
-              <Turnstile
-                siteKey="0x4AAAAAAA4cF-CBt_zOyaKR"
-                onSuccess={(token) => setCaptchaToken(token)}
-                onError={() => setCaptchaToken(null)}
-                onExpire={() => setCaptchaToken(null)}
-              />
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Security Verification
+              </label>
+              <div className="flex justify-center p-4 border border-gray-200 rounded-md bg-gray-50">
+                <Turnstile
+                  siteKey="1x00000000000000000000AA"
+                  onSuccess={handleCaptchaSuccess}
+                  onError={handleCaptchaError}
+                  onExpire={handleCaptchaExpire}
+                  size="normal"
+                />
+              </div>
+              {captchaError && (
+                <p className="text-sm text-red-600">{captchaError}</p>
+              )}
+              {captchaToken && (
+                <p className="text-sm text-green-600">✓ Security verification completed</p>
+              )}
             </div>
 
             <div>
