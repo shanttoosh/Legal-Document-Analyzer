@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -266,7 +265,6 @@ const SignupForm: React.FC = () => {
                   onSuccess={handleCaptchaSuccess}
                   onError={handleCaptchaError}
                   onExpire={handleCaptchaExpire}
-                  size="normal"
                 />
               </div>
               {captchaError && (
