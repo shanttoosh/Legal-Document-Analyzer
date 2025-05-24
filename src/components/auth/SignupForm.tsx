@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -261,7 +262,7 @@ const SignupForm: React.FC = () => {
               </label>
               <div className="flex justify-center p-4 border border-gray-200 rounded-md bg-gray-50">
                 <Turnstile
-                  siteKey="1x00000000000000000000AA"
+                  siteKey={import.meta.env.PROD ? "YOUR_ACTUAL_SITE_KEY_HERE" : "1x00000000000000000000AA"}
                   onSuccess={handleCaptchaSuccess}
                   onError={handleCaptchaError}
                   onExpire={handleCaptchaExpire}
