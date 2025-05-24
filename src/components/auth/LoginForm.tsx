@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Input } from "../../components/ui/input";
 import { useAuth } from "../../contexts/AuthContext";
-import { Mail, LucideIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const LoginForm: React.FC = () => {
@@ -31,7 +30,7 @@ const LoginForm: React.FC = () => {
     
     try {
       await signIn(formData.email, formData.password);
-      navigate('/dashboard');
+      navigate('/');
     } catch (error) {
       // Error is handled in AuthContext
     } finally {
@@ -42,6 +41,7 @@ const LoginForm: React.FC = () => {
   const handleGoogleSignIn = async () => {
     try {
       await signInWithGoogle();
+      // Redirect will happen via auth callback
     } catch (error) {
       // Error is handled in AuthContext
     }
@@ -50,6 +50,7 @@ const LoginForm: React.FC = () => {
   const handleFacebookSignIn = async () => {
     try {
       await signInWithFacebook();
+      // Redirect will happen via auth callback
     } catch (error) {
       // Error is handled in AuthContext
     }

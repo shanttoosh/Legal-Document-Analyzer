@@ -70,7 +70,8 @@ const SignupForm: React.FC = () => {
     
     try {
       await signUp(formData.email, formData.password);
-      // Don't navigate - wait for email verification
+      // Redirect to home page after successful signup
+      navigate('/');
     } catch (error) {
       // Error is handled in AuthContext
     } finally {

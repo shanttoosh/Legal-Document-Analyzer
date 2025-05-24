@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -33,9 +34,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
 
-      if (error) throw error;
+      if (error && error.code !== 'PGRST116') {
+        throw error;
+      }
       setProfile(data);
     } catch (error: any) {
       console.error('Error fetching profile:', error);
@@ -44,10 +47,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateProfile = async (updates: any) => {
     try {
+      if (!user?.id) return;
+      
       const { data, error } = await supabase
         .from('profiles')
-        .update(updates)
-        .eq('id', user?.id)
+        .upsert({ ...updates, id: user.id })
         .select()
         .single();
 
@@ -70,7 +74,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      // Redirect will happen automatically via onAuthStateChange
+      
+      toast({
+        title: "Welcome back!",
+        description: "You have successfully signed in.",
+      });
     } catch (error: any) {
       toast({
         title: "Error signing in",
@@ -91,9 +99,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
       });
       if (error) throw error;
+      
       toast({
-        title: "Success!",
-        description: "Please check your email to verify your account.",
+        title: "Account created!",
+        description: "Please check your email to verify your account, or you can sign in directly if email confirmation is disabled.",
       });
     } catch (error: any) {
       toast({
@@ -109,6 +118,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      
+      toast({
+        title: "Signed out",
+        description: "You have been successfully signed out.",
+      });
     } catch (error: any) {
       toast({
         title: "Error signing out",
@@ -133,6 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: error.message,
         variant: "destructive"
       });
+      throw error;
     }
   };
 
@@ -151,31 +166,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         description: error.message,
         variant: "destructive"
       });
+      throw error;
     }
   };
 
   useEffect(() => {
     const initializeAuth = async () => {
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        setSession(sessionData.session);
-        setUser(sessionData.session?.user ?? null);
-        
-        if (sessionData.session?.user) {
-          await fetchProfile(sessionData.session.user.id);
-        }
-
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+        // Set up auth state listener first
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+          console.log('Auth state changed:', event, session?.user?.email);
           setSession(session);
           setUser(session?.user ?? null);
           
           if (session?.user) {
-            await fetchProfile(session.user.id);
+            // Use setTimeout to avoid blocking the auth state change
+            setTimeout(() => {
+              fetchProfile(session.user.id);
+            }, 0);
           } else {
             setProfile(null);
           }
         });
 
+        // Then check for existing session
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData.session) {
+          setSession(sessionData.session);
+          setUser(sessionData.session.user);
+          await fetchProfile(sessionData.session.user.id);
+        }
+
+        setIsInitialized(true);
         return () => subscription.unsubscribe();
       } catch (error) {
         console.error('Error initializing auth:', error);
@@ -186,7 +208,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       } finally {
         setLoading(false);
-        setIsInitialized(true);
       }
     };
 
