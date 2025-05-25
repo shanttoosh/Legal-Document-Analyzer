@@ -1,4 +1,6 @@
+
 import React from "react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
@@ -39,9 +41,9 @@ const Footer = () => {
                 <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">Solutions</h3>
                 <ul className="mt-4 space-y-4">
                   <li>
-                    <a href="#" className="text-base text-gray-500 hover:text-gray-900">
+                    <Link to="/verify" className="text-base text-gray-500 hover:text-gray-900">
                       Document Verification
-                    </a>
+                    </Link>
                   </li>
                   <li>
                     <a href="#" className="text-base text-gray-500 hover:text-gray-900">
@@ -59,14 +61,14 @@ const Footer = () => {
                 <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">Support</h3>
                 <ul className="mt-4 space-y-4">
                   <li>
-                    <a href="#" className="text-base text-gray-500 hover:text-gray-900">
+                    <Link to="/help-center" className="text-base text-gray-500 hover:text-gray-900">
                       Help Center
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#" className="text-base text-gray-500 hover:text-gray-900">
+                    <Link to="/contact" className="text-base text-gray-500 hover:text-gray-900">
                       Contact Us
-                    </a>
+                    </Link>
                   </li>
                   <li>
                     <a href="#" className="text-base text-gray-500 hover:text-gray-900">
@@ -81,9 +83,9 @@ const Footer = () => {
                 <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">Company</h3>
                 <ul className="mt-4 space-y-4">
                   <li>
-                    <a href="#" className="text-base text-gray-500 hover:text-gray-900">
+                    <Link to="/about" className="text-base text-gray-500 hover:text-gray-900">
                       About
-                    </a>
+                    </Link>
                   </li>
                   <li>
                     <a href="#" className="text-base text-gray-500 hover:text-gray-900">
@@ -101,14 +103,14 @@ const Footer = () => {
                 <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">Legal</h3>
                 <ul className="mt-4 space-y-4">
                   <li>
-                    <a href="#" className="text-base text-gray-500 hover:text-gray-900">
+                    <Link to="/privacy-policy" className="text-base text-gray-500 hover:text-gray-900">
                       Privacy Policy
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#" className="text-base text-gray-500 hover:text-gray-900">
+                    <Link to="/terms-of-service" className="text-base text-gray-500 hover:text-gray-900">
                       Terms of Service
-                    </a>
+                    </Link>
                   </li>
                 </ul>
               </div>
