@@ -1,4 +1,3 @@
-
 import React from "react";
 
 const Footer = () => {
@@ -8,9 +7,11 @@ const Footer = () => {
         <div className="xl:grid xl:grid-cols-3 xl:gap-8">
           <div className="space-y-8 xl:col-span-1">
             <div className="flex items-center">
-              <span className="h-10 w-10 rounded-full bg-legal-600 flex items-center justify-center">
-                <span className="text-white font-bold text-xl">L</span>
-              </span>
+              <img 
+                src="/lovable-uploads/30f77999-f05f-41b0-b2f6-4df6dd043e06.png" 
+                alt="Legal Lens Logo" 
+                className="h-12 w-12"
+              />
               <span className="ml-3 text-xl font-bold text-gray-900">Legal Lens</span>
             </div>
             <p className="text-gray-500 text-base">

@@ -16,9 +16,11 @@ const Navbar = () => {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link to="/" className="flex-shrink-0 flex items-center">
-              <span className="h-8 w-8 rounded-full bg-legal-600 flex items-center justify-center">
-                <span className="text-white font-bold text-lg">L</span>
-              </span>
+              <img 
+                src="/lovable-uploads/30f77999-f05f-41b0-b2f6-4df6dd043e06.png" 
+                alt="Legal Lens Logo" 
+                className="h-10 w-10"
+              />
               <span className="ml-2 text-xl font-bold text-gray-900">Legal Lens</span>
             </Link>
           </div>
