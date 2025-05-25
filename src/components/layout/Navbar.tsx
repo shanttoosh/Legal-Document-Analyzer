@@ -19,7 +19,7 @@ const Navbar = () => {
               <img 
                 src="/lovable-uploads/30f77999-f05f-41b0-b2f6-4df6dd043e06.png" 
                 alt="Legal Lens Logo" 
-                className="h-10 w-10"
+                className="h-10 w-auto object-contain"
               />
               <span className="ml-2 text-xl font-bold text-gray-900">Legal Lens</span>
             </Link>
