@@ -1,7 +1,6 @@
-
 import React from "react";
 import Layout from "../components/layout/Layout";
-import { help-circle, mail } from "lucide-react";
+import { HelpCircle, Mail } from "lucide-react";
 
 const HelpCenterPage: React.FC = () => {
   const faqs = [
@@ -72,7 +71,7 @@ const HelpCenterPage: React.FC = () => {
                 href="/contact"
                 className="inline-flex items-center justify-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-legal-600 hover:bg-legal-700"
               >
-                <mail className="h-5 w-5 mr-2" />
+                <Mail className="h-5 w-5 mr-2" />
                 Contact Support
               </a>
             </div>
