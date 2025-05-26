@@ -6,6 +6,21 @@ import { Link } from "react-router-dom";
 const PricingPlans: React.FC = () => {
   const plans = [
     {
+      name: "Free",
+      price: "₹0",
+      period: "/month",
+      description: "Perfect for trying out our service.",
+      features: [
+        "Up to 5 document verifications/month",
+        "Basic verification features",
+        "Email support",
+        "Basic result reports",
+        "Mobile app access"
+      ],
+      cta: "Get Started Free",
+      highlighted: false,
+    },
+    {
       name: "Basic",
       price: "₹199",
       period: "/month",
@@ -13,11 +28,12 @@ const PricingPlans: React.FC = () => {
       features: [
         "Up to 50 document verifications/month",
         "Standard verification features",
-        "Email support",
-        "Basic result reports",
-        "Mobile app access"
+        "Priority email support",
+        "Detailed result reports",
+        "Mobile app access",
+        "Document history"
       ],
-      cta: "Get Started",
+      cta: "Start Basic Plan",
       highlighted: false,
     },
     {
@@ -31,9 +47,10 @@ const PricingPlans: React.FC = () => {
         "Priority email & chat support",
         "Detailed verification reports",
         "API access",
-        "Document history & management"
+        "Document history & management",
+        "Bulk processing"
       ],
-      cta: "Start with Pro",
+      cta: "Start Pro Plan",
       highlighted: true,
     },
     {
@@ -48,7 +65,8 @@ const PricingPlans: React.FC = () => {
         "24/7 premium support",
         "White-label solution option",
         "Custom integration options",
-        "Detailed analytics & reporting"
+        "Detailed analytics & reporting",
+        "SLA guarantees"
       ],
       cta: "Contact Sales",
       highlighted: false,
@@ -67,7 +85,7 @@ const PricingPlans: React.FC = () => {
           </p>
         </div>
 
-        <div className="mt-16 space-y-12 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-x-8">
+        <div className="mt-16 space-y-12 lg:space-y-0 lg:grid lg:grid-cols-4 lg:gap-x-8">
           {plans.map((plan) => (
             <div 
               key={plan.name}
@@ -75,9 +93,16 @@ const PricingPlans: React.FC = () => {
                 ${plan.highlighted ? 'ring-2 ring-legal-600 border border-legal-600' : 'border border-gray-200'}`}
             >
               {plan.highlighted && (
-                <div className="absolute top-0 inset-x-0 transform -translate-y-1/2">
+                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                   <div className="inline-flex rounded-full bg-legal-600 px-4 py-1 text-sm font-semibold tracking-wider uppercase text-white">
                     Most Popular
+                  </div>
+                </div>
+              )}
+              {plan.name === "Free" && (
+                <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                  <div className="inline-flex rounded-full bg-green-600 px-4 py-1 text-sm font-semibold tracking-wider uppercase text-white">
+                    Start Here
                   </div>
                 </div>
               )}
@@ -100,10 +125,12 @@ const PricingPlans: React.FC = () => {
               </div>
               <div className="mt-8">
                 <Link
-                  to={plan.name === "Enterprise" ? "/contact" : "/signup"}
-                  className={`block w-full py-3 px-6 rounded-md shadow text-center text-sm font-medium
+                  to={plan.name === "Enterprise" ? "/contact" : plan.name === "Free" ? "/verify" : "/signup"}
+                  className={`block w-full py-3 px-6 rounded-md shadow text-center text-sm font-medium transition-all duration-300
                     ${plan.highlighted
-                      ? 'bg-legal-600 text-white hover:bg-legal-700'
+                      ? 'bg-legal-600 text-white hover:bg-legal-700 hover:shadow-lg'
+                      : plan.name === "Free"
+                      ? 'bg-green-600 text-white hover:bg-green-700 hover:shadow-lg'
                       : 'bg-gray-50 text-legal-700 hover:bg-gray-100'
                     }`}
                 >
@@ -129,7 +156,7 @@ const PricingPlans: React.FC = () => {
           <div className="mt-8 lg:mt-0 lg:ml-8">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-legal-600 hover:bg-legal-700"
+              className="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-legal-600 hover:bg-legal-700 transition-colors duration-300"
             >
               Contact Sales
             </Link>

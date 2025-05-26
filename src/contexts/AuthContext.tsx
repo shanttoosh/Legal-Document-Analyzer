@@ -7,7 +7,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, captchaToken?: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithFacebook: () => Promise<void>;
@@ -88,27 +88,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signUp = async (email: string, password: string, captchaToken?: string) => {
+  const signUp = async (email: string, password: string) => {
     try {
-      const signUpOptions: any = {
+      const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/welcome`,
         },
-      };
-
-      // Add captcha token if provided
-      if (captchaToken) {
-        signUpOptions.options.captchaToken = captchaToken;
-      }
-
-      const { error } = await supabase.auth.signUp(signUpOptions);
+      });
       if (error) throw error;
       
       toast({
         title: "Account created!",
-        description: "Please check your email to verify your account, or you can sign in directly if email confirmation is disabled.",
+        description: "Please check your email to verify your account.",
       });
     } catch (error: any) {
       toast({
@@ -143,7 +136,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`
+          redirectTo: `${window.location.origin}/welcome`
         }
       });
       if (error) throw error;
@@ -162,7 +155,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'facebook',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`
+          redirectTo: `${window.location.origin}/welcome`
         }
       });
       if (error) throw error;

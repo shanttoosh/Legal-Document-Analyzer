@@ -1,7 +1,6 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Turnstile } from '@marsidev/react-turnstile';
 import { Input } from "../../components/ui/input";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -21,8 +20,6 @@ const SignupForm: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaError, setCaptchaError] = useState<string | null>(null);
   const [fieldFocus, setFieldFocus] = useState<string | null>(null);
   const navigate = useNavigate();
   const { signUp } = useAuth();
@@ -85,48 +82,20 @@ const SignupForm: React.FC = () => {
       });
       return;
     }
-
-    if (!captchaToken) {
-      toast({
-        title: "Error",
-        description: "Please complete the captcha verification",
-        variant: "destructive"
-      });
-      return;
-    }
     
     setIsLoading(true);
     
     try {
-      await signUp(formData.email, formData.password, captchaToken);
-      // Redirect to home page after successful signup
-      navigate('/');
+      await signUp(formData.email, formData.password);
+      toast({
+        title: "Check your email!",
+        description: "We've sent you a verification link. Click it to complete your registration.",
+      });
     } catch (error) {
       // Error is handled in AuthContext
-      // Reset captcha on error
-      setCaptchaToken(null);
-      setCaptchaError("Please try the captcha again");
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleCaptchaSuccess = (token: string) => {
-    setCaptchaToken(token);
-    setCaptchaError(null);
-    console.log('Captcha success:', token);
-  };
-
-  const handleCaptchaError = () => {
-    setCaptchaToken(null);
-    setCaptchaError("Captcha failed to load. Please refresh the page and try again.");
-    console.error('Captcha error occurred');
-  };
-
-  const handleCaptchaExpire = () => {
-    setCaptchaToken(null);
-    setCaptchaError("Captcha expired. Please complete it again.");
-    console.log('Captcha expired');
   };
 
   return (
@@ -321,45 +290,22 @@ const SignupForm: React.FC = () => {
                 />
                 <label htmlFor="terms" className="text-sm text-gray-900 leading-relaxed">
                   I agree to the{' '}
-                  <a href="#" className="text-legal-600 hover:text-legal-500 transition-colors duration-300 underline">
+                  <Link to="/terms-of-service" className="text-legal-600 hover:text-legal-500 transition-colors duration-300 underline">
                     Terms and Conditions
-                  </a>
+                  </Link>
                   {' '}and{' '}
-                  <a href="#" className="text-legal-600 hover:text-legal-500 transition-colors duration-300 underline">
+                  <Link to="/privacy-policy" className="text-legal-600 hover:text-legal-500 transition-colors duration-300 underline">
                     Privacy Policy
-                  </a>
+                  </Link>
                 </label>
-              </div>
-
-              <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-700">
-                  Security Verification
-                </label>
-                <div className="flex justify-center p-6 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/50 hover:border-legal-300 transition-colors duration-300">
-                  <Turnstile
-                    siteKey={import.meta.env.PROD ? "YOUR_ACTUAL_SITE_KEY_HERE" : "1x00000000000000000000AA"}
-                    onSuccess={handleCaptchaSuccess}
-                    onError={handleCaptchaError}
-                    onExpire={handleCaptchaExpire}
-                  />
-                </div>
-                {captchaError && (
-                  <p className="text-sm text-red-600 animate-fade-in">{captchaError}</p>
-                )}
-                {captchaToken && (
-                  <p className="text-sm text-green-600 flex items-center animate-fade-in">
-                    <CheckCircle className="h-4 w-4 mr-2" />
-                    Security verification completed
-                  </p>
-                )}
               </div>
 
               <div>
                 <button
                   type="submit"
-                  disabled={isLoading || !captchaToken}
+                  disabled={isLoading}
                   className={`group relative w-full flex justify-center py-3 px-4 border border-transparent rounded-xl text-sm font-medium text-white bg-gradient-to-r from-legal-600 to-legal-700 hover:from-legal-700 hover:to-legal-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500 transform transition-all duration-300 ${
-                    (isLoading || !captchaToken) ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 hover:shadow-xl'
+                    isLoading ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105 hover:shadow-xl'
                   }`}
                 >
                   {isLoading ? (

@@ -18,6 +18,7 @@ import TermsOfServicePage from "./pages/TermsOfServicePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import DashboardPage from "./pages/DashboardPage";
+import WelcomePage from "./pages/WelcomePage";
 import NotFound from "./pages/NotFound";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -63,6 +64,7 @@ const App = () => (
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/welcome" element={<WelcomePage />} />
             <Route 
               path="/dashboard" 
               element={
