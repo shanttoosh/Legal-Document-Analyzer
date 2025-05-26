@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -15,6 +16,7 @@ interface AuthContextType {
   loading: boolean;
   profile: any | null;
   updateProfile: (data: any) => Promise<void>;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,6 +28,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<any>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const { toast } = useToast();
+
+  // Check if user is admin (you can modify this logic as needed)
+  const isAdmin = user?.email === 'admin@legallens.com' || user?.email === 'vineeter146@gmail.com';
 
   const fetchProfile = async (userId: string) => {
     try {
@@ -118,6 +123,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
+      setUser(null);
+      setSession(null);
+      setProfile(null);
+      
       toast({
         title: "Signed out",
         description: "You have been successfully signed out.",
@@ -170,48 +179,64 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    let mounted = true;
+
     const initializeAuth = async () => {
       try {
-        // Set up auth state listener first
+        // Get initial session
+        const { data: { session: initialSession } } = await supabase.auth.getSession();
+        
+        if (mounted) {
+          setSession(initialSession);
+          setUser(initialSession?.user ?? null);
+          
+          if (initialSession?.user) {
+            await fetchProfile(initialSession.user.id);
+          }
+        }
+
+        // Set up auth state listener
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+          if (!mounted) return;
+          
           console.log('Auth state changed:', event, session?.user?.email);
           setSession(session);
           setUser(session?.user ?? null);
           
-          if (session?.user) {
+          if (session?.user && event !== 'SIGNED_OUT') {
             // Use setTimeout to avoid blocking the auth state change
             setTimeout(() => {
-              fetchProfile(session.user.id);
+              if (mounted) {
+                fetchProfile(session.user.id);
+              }
             }, 0);
           } else {
             setProfile(null);
           }
         });
 
-        // Then check for existing session
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (sessionData.session) {
-          setSession(sessionData.session);
-          setUser(sessionData.session.user);
-          await fetchProfile(sessionData.session.user.id);
-        }
-
         setIsInitialized(true);
-        return () => subscription.unsubscribe();
+        setLoading(false);
+
+        return () => {
+          mounted = false;
+          subscription.unsubscribe();
+        };
       } catch (error) {
         console.error('Error initializing auth:', error);
-        toast({
-          title: "Authentication Error",
-          description: "Failed to initialize authentication",
-          variant: "destructive"
-        });
-      } finally {
-        setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          setIsInitialized(true);
+        }
       }
     };
 
     initializeAuth();
-  }, [toast]);
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const value = {
     user,
@@ -225,6 +250,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loading,
     profile,
     updateProfile,
+    isAdmin,
   };
 
   if (loading) {

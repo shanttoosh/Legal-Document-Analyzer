@@ -1,13 +1,23 @@
-
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Menu, X, User } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
+import ProfileDropdown from "./ProfileDropdown";
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const { user, signOut, profile } = useAuth();
+  const navigate = useNavigate();
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    setProfileDropdownOpen(false);
+    navigate('/');
   };
 
   return (
@@ -37,6 +47,9 @@ const Navbar = () => {
             <Link to="/verify" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
               Verify Docs
             </Link>
+            <Link to="/bulk-verify" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
+              Bulk Verify
+            </Link>
             <Link to="/pricing" className="text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium">
               Pricing & Plans
             </Link>
@@ -45,12 +58,32 @@ const Navbar = () => {
             </Link>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:items-center space-x-2">
-            <Link to="/login" className="text-legal-600 hover:text-legal-700 px-3 py-2 text-sm font-medium">
-              Login
-            </Link>
-            <Link to="/signup" className="bg-legal-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500">
-              Sign Up
-            </Link>
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+                  className="flex items-center space-x-2 text-gray-700 hover:text-legal-600 px-3 py-2 text-sm font-medium"
+                >
+                  <User className="h-5 w-5" />
+                  <span>{profile?.first_name || user.email?.split('@')[0] || 'User'}</span>
+                </button>
+                
+                <ProfileDropdown
+                  isOpen={profileDropdownOpen}
+                  onClose={() => setProfileDropdownOpen(false)}
+                  onSignOut={handleSignOut}
+                />
+              </div>
+            ) : (
+              <>
+                <Link to="/login" className="text-legal-600 hover:text-legal-700 px-3 py-2 text-sm font-medium">
+                  Login
+                </Link>
+                <Link to="/signup" className="bg-legal-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500">
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
           <div className="flex items-center sm:hidden">
             <button
@@ -98,6 +131,13 @@ const Navbar = () => {
               Verify Docs
             </Link>
             <Link
+              to="/bulk-verify"
+              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+              onClick={toggleMobileMenu}
+            >
+              Bulk Verify
+            </Link>
+            <Link
               to="/pricing"
               className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
               onClick={toggleMobileMenu}
@@ -111,20 +151,43 @@ const Navbar = () => {
             >
               Contact Us
             </Link>
-            <Link
-              to="/login"
-              className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-legal-600 hover:bg-gray-50 hover:border-legal-300 hover:text-legal-700"
-              onClick={toggleMobileMenu}
-            >
-              Login
-            </Link>
-            <Link
-              to="/signup"
-              className="block pl-3 pr-4 py-2 border-l-4 border-legal-600 bg-legal-50 text-base font-medium text-legal-700"
-              onClick={toggleMobileMenu}
-            >
-              Sign Up
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+                  onClick={toggleMobileMenu}
+                >
+                  Dashboard
+                </Link>
+                <button
+                  onClick={() => {
+                    handleSignOut();
+                    toggleMobileMenu();
+                  }}
+                  className="block w-full text-left pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:bg-gray-50 hover:border-legal-300 hover:text-gray-800"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-legal-600 hover:bg-gray-50 hover:border-legal-300 hover:text-legal-700"
+                  onClick={toggleMobileMenu}
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className="block pl-3 pr-4 py-2 border-l-4 border-legal-600 bg-legal-50 text-base font-medium text-legal-700"
+                  onClick={toggleMobileMenu}
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
