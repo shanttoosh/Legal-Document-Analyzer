@@ -87,12 +87,10 @@ const SignupForm: React.FC = () => {
     
     try {
       await signUp(formData.email, formData.password);
-      toast({
-        title: "Check your email!",
-        description: "We've sent you a verification link. Click it to complete your registration.",
-      });
-    } catch (error) {
-      // Error is handled in AuthContext
+      // Success is handled in AuthContext with toast
+    } catch (error: any) {
+      // Error is handled in AuthContext with toast
+      console.error('Signup error:', error);
     } finally {
       setIsLoading(false);
     }
