@@ -1,23 +1,45 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { Progress } from "@/components/ui/progress";
 
 const FileUpload: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [documentType, setDocumentType] = useState<string>("aadhar");
   const [documentId, setDocumentId] = useState<string>("");
   const [uploading, setUploading] = useState<boolean>(false);
+  const [progress, setProgress] = useState<number>(0);
   const { toast } = useToast();
   const navigate = useNavigate();
   const { user } = useAuth();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+      const selectedFile = e.target.files[0];
+      
+      // Check file type restrictions for Aadhaar
+      if (documentType === "aadhar" && !selectedFile.type.includes("jpeg") && !selectedFile.type.includes("jpg")) {
+        toast({
+          title: "Invalid file type",
+          description: "Aadhaar verification only accepts JPEG files",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setFile(selectedFile);
     }
+  };
+
+  const getAcceptedFileTypes = () => {
+    if (documentType === "aadhar") {
+      return "image/jpeg";
+    }
+    return "image/jpeg,image/png,application/pdf";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,6 +75,7 @@ const FileUpload: React.FC = () => {
 
     try {
       setUploading(true);
+      setProgress(0);
 
       // Aadhaar-specific logic
       if (documentType === "aadhar") {
@@ -61,10 +84,28 @@ const FileUpload: React.FC = () => {
         formData.append("documentType", documentType);
         formData.append("documentId", documentId);
 
-        const response = await fetch("http://127.0.0.1:8080/process_document", {
+        // Simulate progress updates
+        const progressInterval = setInterval(() => {
+          setProgress(prev => {
+            if (prev >= 90) {
+              clearInterval(progressInterval);
+              return prev;
+            }
+            return prev + 10;
+          });
+        }, 500);
+
+        const response = await fetch("YOUR_ACTUAL_BACKEND_URL/process_document", {
           method: "POST",
+          mode: "cors", // Enable CORS
+          headers: {
+            // Don't set Content-Type for FormData, let browser set it with boundary
+          },
           body: formData,
         });
+
+        clearInterval(progressInterval);
+        setProgress(100);
 
         const result = await response.json();
 
@@ -100,6 +141,7 @@ const FileUpload: React.FC = () => {
       });
     } finally {
       setUploading(false);
+      setProgress(0);
     }
   };
 
@@ -113,7 +155,10 @@ const FileUpload: React.FC = () => {
             <select
               className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-legal-500 focus:border-legal-500 sm:text-sm rounded-md"
               value={documentType}
-              onChange={(e) => setDocumentType(e.target.value)}
+              onChange={(e) => {
+                setDocumentType(e.target.value);
+                setFile(null); // Reset file when document type changes
+              }}
             >
               <option value="aadhar">Aadhaar Card</option>
               <option value="passport">Passport</option>
@@ -121,6 +166,9 @@ const FileUpload: React.FC = () => {
               <option value="pan_card">PAN Card</option>
               <option value="voter_id">Voter ID</option>
             </select>
+            {documentType === "aadhar" && (
+              <p className="mt-1 text-xs text-gray-500">Only JPEG files are accepted for Aadhaar verification</p>
+            )}
           </div>
 
           <div>
@@ -163,21 +211,33 @@ const FileUpload: React.FC = () => {
                       name="file-upload"
                       type="file"
                       className="sr-only"
-                      accept="image/jpeg,image/png,application/pdf"
+                      accept={getAcceptedFileTypes()}
                       onChange={handleFileChange}
                     />
                   </label>
                   <p className="pl-1">or drag and drop</p>
                 </div>
-                <p className="text-xs text-gray-500">PNG, JPG, PDF up to 10MB</p>
+                <p className="text-xs text-gray-500">
+                  {documentType === "aadhar" ? "JPEG only, up to 10MB" : "PNG, JPG, PDF up to 10MB"}
+                </p>
               </div>
             )}
           </div>
 
+          {uploading && (
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>Processing document...</span>
+                <span>{progress}%</span>
+              </div>
+              <Progress value={progress} className="w-full" />
+            </div>
+          )}
+
           <div>
             <button
               type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-legal-600 hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500"
+              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-legal-600 hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500 disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={uploading || !file}
             >
               {uploading ? "Verifying..." : "Verify Document"}
