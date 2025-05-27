@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText, Upload } from "lucide-react";
@@ -23,7 +22,7 @@ const FileUpload: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!file) {
       toast({
         title: "Error",
@@ -42,82 +41,61 @@ const FileUpload: React.FC = () => {
       return;
     }
 
+    if (!user) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to upload documents",
+        variant: "destructive",
+      });
+      navigate("/login");
+      return;
+    }
+
     try {
       setUploading(true);
-      
-      // First, upload the file to Supabase Storage
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`;
-      const filePath = `${user?.id}/${fileName}`;
-      
-      // Check if user is logged in
-      if (!user) {
-        toast({
-          title: "Authentication required",
-          description: "Please log in to upload documents",
-          variant: "destructive",
-        });
-        navigate("/login");
-        return;
-      }
-      
-      // Simulate file reading for document content
-      let documentContent = "";
-      if (file) {
-        // In a real implementation, you would actually read the file
-        // For now, we'll just simulate this
-        documentContent = "SIMULATED_DOCUMENT_CONTENT";
-      }
-      
-      // Get the Supabase authentication token
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        throw new Error("Authentication session expired");
-      }
 
-      // Call the verification edge function
-      const response = await fetch(
-        "https://esgyvzgmcfjohyilipfx.supabase.co/functions/v1/verify-document",
-        {
+      // Aadhaar-specific logic
+      if (documentType === "aadhar") {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("documentType", documentType);
+        formData.append("documentId", documentId);
+
+        const response = await fetch("http://127.0.0.1:8080/process_document", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${session.access_token}`
-          },
-          body: JSON.stringify({
+          body: formData,
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "Failed to verify Aadhaar");
+        }
+
+        toast({
+          title: "Aadhaar verification complete",
+          description: result.isValid ? "Document is valid" : "Document verification failed",
+          variant: result.isValid ? "default" : "destructive",
+        });
+
+        navigate("/results", {
+          state: {
+            verificationResult: result,
             documentType,
             documentId,
-            documentContent
-          })
-        }
-      );
-      
-      const result = await response.json();
-      
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Failed to verify document");
+          },
+        });
+      } else {
+        toast({
+          title: "Coming Soon",
+          description: "Verification for this document type is not yet supported",
+          variant: "destructive",
+        });
       }
-      
-      // Show success message
-      toast({
-        title: "Document verification complete",
-        description: result.isValid ? "Document is valid" : "Document verification failed",
-        variant: result.isValid ? "default" : "destructive",
-      });
-      
-      // Navigate to results page
-      navigate("/results", { 
-        state: { 
-          verificationResult: result,
-          documentType,
-          documentId
-        } 
-      });
-      
     } catch (error: any) {
       toast({
-        title: "Error verifying document",
-        description: error.message,
+        title: "Upload failed",
+        description: error.message || "Something went wrong during upload",
         variant: "destructive",
       });
     } finally {
@@ -144,7 +122,7 @@ const FileUpload: React.FC = () => {
               <option value="voter_id">Voter ID</option>
             </select>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700">Document ID</label>
             <input
@@ -156,15 +134,13 @@ const FileUpload: React.FC = () => {
               required
             />
           </div>
-          
+
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
             {file ? (
               <div className="space-y-1">
                 <FileText className="mx-auto h-12 w-12 text-legal-500" />
                 <p className="text-sm font-medium text-gray-900">{file.name}</p>
-                <p className="text-xs text-gray-500">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB
-                </p>
+                <p className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                 <button
                   type="button"
                   className="text-sm text-legal-600 hover:text-legal-800"
@@ -193,9 +169,7 @@ const FileUpload: React.FC = () => {
                   </label>
                   <p className="pl-1">or drag and drop</p>
                 </div>
-                <p className="text-xs text-gray-500">
-                  PNG, JPG, PDF up to 10MB
-                </p>
+                <p className="text-xs text-gray-500">PNG, JPG, PDF up to 10MB</p>
               </div>
             )}
           </div>
@@ -206,7 +180,7 @@ const FileUpload: React.FC = () => {
               className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-legal-600 hover:bg-legal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-legal-500"
               disabled={uploading || !file}
             >
-              {uploading ? 'Verifying...' : 'Verify Document'}
+              {uploading ? "Verifying..." : "Verify Document"}
             </button>
           </div>
         </form>
