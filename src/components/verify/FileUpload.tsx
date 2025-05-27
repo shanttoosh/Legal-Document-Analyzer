@@ -77,12 +77,19 @@ const FileUpload: React.FC = () => {
       setUploading(true);
       setProgress(0);
 
-      // Aadhaar-specific logic
+      // Convert file to base64 for Aadhaar processing
       if (documentType === "aadhar") {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("documentType", documentType);
-        formData.append("documentId", documentId);
+        const base64File = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = reader.result as string;
+            // Remove the data:image/jpeg;base64, prefix
+            const base64 = result.split(',')[1];
+            resolve(base64);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
 
         // Simulate progress updates
         const progressInterval = setInterval(() => {
@@ -95,21 +102,25 @@ const FileUpload: React.FC = () => {
           });
         }, 500);
 
-        const response = await fetch("YOUR_ACTUAL_BACKEND_URL/process_document", {
-          method: "POST",
-          mode: "cors", // Enable CORS
-          headers: {
-            // Don't set Content-Type for FormData, let browser set it with boundary
-          },
-          body: formData,
+        // Call Supabase edge function instead of direct backend call
+        const { data: result, error } = await supabase.functions.invoke('verify-document', {
+          body: {
+            documentType,
+            documentId,
+            documentContent: base64File,
+            fileName: file.name,
+            fileType: file.type
+          }
         });
 
         clearInterval(progressInterval);
         setProgress(100);
 
-        const result = await response.json();
+        if (error) {
+          throw new Error(error.message || "Failed to verify Aadhaar");
+        }
 
-        if (!response.ok || !result.success) {
+        if (!result.success) {
           throw new Error(result.error || "Failed to verify Aadhaar");
         }
 
@@ -134,6 +145,7 @@ const FileUpload: React.FC = () => {
         });
       }
     } catch (error: any) {
+      console.error("Upload error:", error);
       toast({
         title: "Upload failed",
         description: error.message || "Something went wrong during upload",
